@@ -15,10 +15,8 @@ import {
   CATEGORIES,
   Category,
   DB_TASKS_PATH,
-  FALLBACK_QUOTES,
   MONTHS,
   Priority,
-  QUOTE_STORAGE_KEY,
   TaskStatus,
 } from "@/lib/taskConfig";
 import {
@@ -90,8 +88,6 @@ export default function Home() {
   const [hydrated, setHydrated] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskWithDate | null>(null);
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
-  const [quote, setQuote] = useState<{ q: string; a: string } | null>(null);
-  const [quoteLoading, setQuoteLoading] = useState(true);
   const [fcmToken, setFcmToken] = useState<string | null>(null);
   const [dateQuickTaskId, setDateQuickTaskId] = useState<string>("");
   const [dateQuickNote, setDateQuickNote] = useState("");
@@ -189,47 +185,6 @@ export default function Home() {
 
     return () => unsubscribe();
   }, []);
-
-  /* ── Fetch daily quote ── */
-  useEffect(() => {
-    const todayKey = toKey(today);
-
-    try {
-      const cached = window.localStorage.getItem(QUOTE_STORAGE_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (parsed.date === todayKey && parsed.quote) {
-          setQuote(parsed.quote);
-          setQuoteLoading(false);
-          return;
-        }
-      }
-    } catch {
-      // ignore
-    }
-
-    async function fetchQuote() {
-      try {
-        const res = await fetch("/api/quote");
-        if (!res.ok) throw new Error("API error");
-        const data = await res.json();
-        if (data && data[0]) {
-          const q = { q: data[0].q, a: data[0].a };
-          setQuote(q);
-          window.localStorage.setItem(
-            QUOTE_STORAGE_KEY,
-            JSON.stringify({ date: todayKey, quote: q })
-          );
-        }
-      } catch {
-        const fallback = FALLBACK_QUOTES[Math.floor(Math.random() * FALLBACK_QUOTES.length)];
-        setQuote(fallback);
-      } finally {
-        setQuoteLoading(false);
-      }
-    }
-    fetchQuote();
-  }, [today]);
 
   /* ── Derived state ── */
   const selectedKey = toKey(selected);
@@ -631,8 +586,8 @@ export default function Home() {
         backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.6)), url('/marvels-spider-man-3840x2160-11990.jpeg')`,
       }}
     >
-      <div className="mx-auto max-w-[1200px] relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-5 lg:gap-6">
+      <div className="mx-auto max-w-[1440px] relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] xl:grid-cols-[320px_1fr] gap-5 lg:gap-6">
           {/* ══════════ LEFT SIDEBAR ══════════ */}
           <aside className="space-y-5 lg:space-y-6 order-2 lg:order-1">
             {/* Date & Calendar Card */}
@@ -735,68 +690,6 @@ export default function Home() {
                     );
                   })}
                 </div>
-              </div>
-            </div>
-
-            {/* Quote / Mountain Card */}
-            <div
-              className="glass-panel rounded-3xl p-6 shadow-card animate-fadeUp relative overflow-hidden bg-gradient-to-b from-[#111A2E]/80 to-[#0A101D]/90"
-              style={{ animationDelay: "0.1s" }}
-            >
-              <div className="relative z-10 flex flex-col justify-between h-full">
-                <span className="text-3xl text-[#FF6B4A] font-serif leading-none opacity-80">
-                  “
-                </span>
-                {quoteLoading ? (
-                  <div className="space-y-2 py-2">
-                    <div className="h-3 w-full rounded bg-white/10 animate-pulse" />
-                    <div className="h-3 w-4/5 rounded bg-white/10 animate-pulse" />
-                  </div>
-                ) : quote ? (
-                  <div className="pt-1 pb-4">
-                    <p className="text-sm font-semibold text-white leading-relaxed">{quote.q}</p>
-                    <div className="mt-3 flex items-center gap-2">
-                      <span className="h-0.5 w-5 bg-[#FF6B4A] rounded-full"></span>
-                      <p className="text-xs font-semibold text-[#FF6B4A]">
-                        {quote.a || "Keep Going!"}
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-
-              {/* Mountain Illustration SVG graphic */}
-              <div className="absolute right-2 bottom-0 w-32 h-20 opacity-35 pointer-events-none">
-                <svg viewBox="0 0 160 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M120 20L160 90H80L120 20Z" fill="url(#m1)" />
-                  <path d="M70 40L120 90H20L70 40Z" fill="url(#m2)" />
-                  <path d="M120 20L127 32L120 38L113 32L120 20Z" fill="#FF6B4A" />
-                  <line x1="120" y1="20" x2="120" y2="45" stroke="#FF6B4A" strokeWidth="2" />
-                  <defs>
-                    <linearGradient
-                      id="m1"
-                      x1="120"
-                      y1="20"
-                      x2="120"
-                      y2="90"
-                      gradientUnits="userSpaceOnUse"
-                    >
-                      <stop stopColor="#FF6B4A" />
-                      <stop offset="1" stopColor="#111A2E" stopOpacity="0" />
-                    </linearGradient>
-                    <linearGradient
-                      id="m2"
-                      x1="70"
-                      y1="40"
-                      x2="70"
-                      y2="90"
-                      gradientUnits="userSpaceOnUse"
-                    >
-                      <stop stopColor="#FF8266" />
-                      <stop offset="1" stopColor="#111A2E" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                </svg>
               </div>
             </div>
           </aside>
@@ -1069,21 +962,21 @@ export default function Home() {
 
             {/* Task List Section */}
             <div
-              className="glass-panel rounded-3xl p-4 sm:p-6 shadow-card animate-fadeUp"
+              className="glass-panel rounded-3xl p-5 sm:p-7 min-h-[520px] lg:min-h-[640px] flex flex-col shadow-card animate-fadeUp"
               style={{ animationDelay: "0.15s" }}
             >
               {/* View Switcher + Title */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-5">
                 <div>
-                  <h2 className="font-heading text-xl font-bold text-white flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B4A]"></span>
+                  <h2 className="font-heading text-2xl font-bold text-white flex items-center gap-2.5">
+                    <span className="w-3 h-3 rounded-full bg-[#FF6B4A]"></span>
                     {viewMode === "today"
                       ? "Today View"
                       : viewMode === "all"
                         ? "All Tasks"
                         : `Tasks for ${day} ${monthShort}`}
                   </h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs sm:text-sm text-slate-400 mt-1">
                     {viewMode === "today"
                       ? "Tasks not Done without an update today — High priority & oldest first."
                       : viewMode === "all"
@@ -1093,7 +986,7 @@ export default function Home() {
                 </div>
 
                 {/* View Mode + Status Tabs (Today | All | Pending | In Progress | Completed | Date) */}
-                <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-black/30 p-1 border border-white/5 w-full lg:w-auto">
+                <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-black/30 p-1.5 border border-white/5 w-full xl:w-auto shrink-0">
                   <button
                     type="button"
                     onClick={() => setViewMode("today")}
@@ -1347,7 +1240,7 @@ export default function Home() {
                   <div className="h-24 rounded-2xl bg-white/5 animate-pulse" />
                 </div>
               ) : filteredTasks.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center rounded-2xl border border-dashed border-white/10 bg-black/10">
+                <div className="flex-1 flex flex-col items-center justify-center py-16 text-center rounded-2xl border border-dashed border-white/10 bg-black/10">
                   <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mb-3 text-[#FF6B4A]">
                     <CalendarIcon className="w-7 h-7" />
                   </div>
@@ -1369,7 +1262,7 @@ export default function Home() {
                   </p>
                 </div>
               ) : (
-                <ul className="space-y-3 lg:max-h-[680px] lg:overflow-y-auto lg:custom-scrollbar lg:pr-1">
+                <ul className="space-y-3.5 lg:max-h-[820px] lg:overflow-y-auto lg:custom-scrollbar lg:pr-1">
                   {filteredTasks.map((t, i) => (
                     <TaskCard
                       key={`${t.dateKey}-${t.id}`}
