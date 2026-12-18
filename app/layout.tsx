@@ -1,11 +1,31 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Personal Planner — Daily Task Manager",
   description:
-    "A beautiful personal daily planner to organize your tasks, track progress, and stay inspired with daily motivational quotes.",
+    "A beautiful personal daily planner to organize your tasks, track updates, and stay inspired with daily motivational quotes.",
   keywords: ["planner", "todo", "task manager", "daily planner", "personal planner"],
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Task Tracker",
+  },
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0F172A",
 };
 
 export default function RootLayout({
@@ -15,11 +35,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#FDF6F0" />
-      </head>
-      <body className="font-body antialiased">{children}</body>
+      <body className="font-body antialiased overflow-x-hidden">{children}</body>
     </html>
   );
 }

@@ -20,11 +20,12 @@ html {
 }
 
 html, body {
-  background-color: #FDF6F0;
-  color: #2C3E50;
+  background-color: #0F172A;
+  color: #F8FAFC;
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 /* ===== Custom Scrollbar ===== */
@@ -84,9 +85,11 @@ html, body {
 .task-item {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.task-item:hover {
-  transform: translateX(4px);
-  box-shadow: 0 4px 20px rgba(44, 62, 80, 0.08);
+@media (hover: hover) {
+  .task-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 20px rgba(44, 62, 80, 0.08);
+  }
 }
 
 /* ===== Calendar Day ===== */
